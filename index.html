@@ -64,6 +64,10 @@
     /* sign-in form only */
     #vxLogin .brand,#vxLogin .demo{display:none!important}
     #vxLogin .lw{grid-template-columns:1fr;max-width:460px}
+    /* project name on the login card */
+    #vxLogin .form::before{content:"VEYLIX";display:block;width:max-content;margin:0 auto 24px;padding:9px 24px 9px 54px;
+      border-radius:999px;font-weight:800;font-size:20px;letter-spacing:.8px;color:#0b2a5b;
+      background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 4 L32 12 V28 L20 36 L8 28 V12 Z' fill='%230b2a5b'/%3E%3Cpath d='M14 18 L18 22 L26 14' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E") no-repeat 14px center/28px 28px,linear-gradient(90deg,#ffb7a3,#ffd9a0,#d8b8f5)}
   </style>
 </head>
 <body>
@@ -575,6 +579,70 @@
       hdr.appendChild(b);
     }
     if(get()) hide(); else show();
+  })();
+  </script>
+
+  <!-- ===== Fix: coloured sidebar icons + scenario list ===== -->
+  <style id="vx-fix-css">
+.sb-item[data-icon="problem"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 L28 26 H4 Z' fill='none' stroke='%23EF4444' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cline x1='16' y1='13' x2='16' y2='19' stroke='%23EF4444' stroke-width='2.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='23' r='1.5' fill='%23EF4444'/%3E%3C/svg%3E")!important}
+.sb-item[data-icon="solution"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 28,9 28,23 16,30 4,23 4,9' fill='none' stroke='%230B3E73' stroke-width='2.5'/%3E%3Cpolygon points='16,8 23,12 23,20 16,24 9,20 9,12' fill='none' stroke='%230B3E73' stroke-width='1.2' opacity='.4'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%230B3E73'/%3E%3Cline x1='16' y1='16' x2='24' y2='10' stroke='%230B3E73' stroke-width='1.5' stroke-linecap='round' opacity='.6'/%3E%3C/svg%3E")!important}
+.sb-item[data-icon="objectives"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%2310B981' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%2310B981' stroke-width='1.5' opacity='.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%2310B981'/%3E%3Cline x1='16' y1='2' x2='16' y2='6' stroke='%2310B981' stroke-width='1.5' stroke-linecap='round'/%3E%3Cline x1='16' y1='26' x2='16' y2='30' stroke='%2310B981' stroke-width='1.5' stroke-linecap='round'/%3E%3Cline x1='2' y1='16' x2='6' y2='16' stroke='%2310B981' stroke-width='1.5' stroke-linecap='round'/%3E%3Cline x1='26' y1='16' x2='30' y2='16' stroke='%2310B981' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+.sb-item[data-icon="techniques"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%238B5CF6' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%238B5CF6'/%3E%3Cpath d='M16 4 L18 10 L16 8 L14 10 Z' fill='%238B5CF6' opacity='.7'/%3E%3Cpath d='M28 16 L22 14 L24 16 L22 18 Z' fill='%238B5CF6' opacity='.7'/%3E%3Cpath d='M16 28 L18 22 L16 24 L14 22 Z' fill='%238B5CF6' opacity='.7'/%3E%3Cpath d='M4 16 L10 14 L8 16 L10 18 Z' fill='%238B5CF6' opacity='.7'/%3E%3C/svg%3E")!important}
+.sb-item[data-icon="architecture"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='8' rx='3' fill='none' stroke='%237C3AED' stroke-width='1.8'/%3E%3Crect x='4' y='20' width='10' height='8' rx='3' fill='none' stroke='%237C3AED' stroke-width='1.8'/%3E%3Crect x='18' y='20' width='10' height='8' rx='3' fill='none' stroke='%237C3AED' stroke-width='1.8'/%3E%3Cline x1='12' y1='12' x2='9' y2='20' stroke='%237C3AED' stroke-width='1.5' stroke-linecap='round'/%3E%3Cline x1='20' y1='12' x2='23' y2='20' stroke='%237C3AED' stroke-width='1.5' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='8' r='1.5' fill='%237C3AED' opacity='.5'/%3E%3C/svg%3E")!important}
+.sb-item[data-icon="milestone"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 4 L19 12 L16 10 L13 12 Z' fill='%23F59E0B'/%3E%3Cpath d='M10 14 L16 10 L22 14 L20 28 H12 Z' fill='none' stroke='%23F59E0B' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='18' r='2' fill='%23F59E0B' opacity='.4'/%3E%3Cline x1='8' y1='28' x2='12' y2='28' stroke='%23F59E0B' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='20' y1='28' x2='24' y2='28' stroke='%23F59E0B' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+.sb-item[data-icon="comparison"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cline x1='16' y1='4' x2='16' y2='8' stroke='%230EA5E9' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='10' r='3' fill='none' stroke='%230EA5E9' stroke-width='1.8'/%3E%3Cline x1='6' y1='14' x2='26' y2='14' stroke='%230EA5E9' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M6 14 L4 22 L12 22 Z' fill='none' stroke='%230EA5E9' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M26 14 L28 22 L20 22 Z' fill='none' stroke='%230EA5E9' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cline x1='16' y1='22' x2='16' y2='28' stroke='%230EA5E9' stroke-width='2' stroke-linecap='round'/%3E%3Cline x1='14' y1='26' x2='18' y2='26' stroke='%230EA5E9' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+.sb-item[data-icon="statistics"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L27 10 L27 22 L22 28 L10 28 L5 22 L5 10 Z' fill='none' stroke='%2310B981' stroke-width='2.5'/%3E%3Cline x1='16' y1='3' x2='16' y2='28' stroke='%2310B981' stroke-width='1' opacity='.3'/%3E%3Ccircle cx='16' cy='15' r='2' fill='%2310B981'/%3E%3C/svg%3E")!important}
+.sb-item[data-icon="tips"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3 L26 8 V16 C26 23 21 27 16 29 C11 27 6 23 6 16 V8 Z' fill='none' stroke='%23F59E0B' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='14' r='3.5' fill='none' stroke='%23F59E0B' stroke-width='1.8'/%3E%3Cline x1='16' y1='18' x2='16' y2='23' stroke='%23F59E0B' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important}
+.sb-item[data-icon="about"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 L19 12 L29 12 L21 18 L24 28 L16 22 L8 28 L11 18 L3 12 L13 12 Z' fill='none' stroke='%23A78BFA' stroke-width='2' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23A78BFA'/%3E%3C/svg%3E")!important}
+  </style>
+  <script>
+  (function(){
+    var TITLES=[
+      "Prize scam — Free iPhone",
+      "Account suspended — Amazon",
+      "Urgent bank alert — IP address link",
+      "Shortened link deal",
+      "Payment failed — Netflix",
+      "Security update — Microsoft",
+      "Package tracking link",
+      "Exclusive 90% off offer"
+    ];
+    var sel=document.getElementById('simScenario');
+    TITLES.forEach(function(t,i){
+      var o=document.createElement('option'); o.value=String(i); o.textContent=t; sel.appendChild(o);
+    });
+    var old=document.getElementById('btnSimulate');
+    var btn=old.cloneNode(true); old.parentNode.replaceChild(btn,old);
+    var last=-1;
+    btn.addEventListener('click', async function(){
+      var source=document.getElementById('simSource').value;
+      var idx;
+      if(sel.value==='Random'){
+        do{ idx=Math.floor(Math.random()*SAMPLE_MESSAGES.length); }
+        while(idx===last && SAMPLE_MESSAGES.length>1);
+      } else { idx=parseInt(sel.value,10); }
+      last=idx;
+      var msg=SAMPLE_MESSAGES[idx];
+
+      document.getElementById('simSourceLabel').textContent=source;
+      document.getElementById('simMessageArea').innerHTML=renderMessage(source,msg.text);
+      document.getElementById('simResultArea').innerHTML='<div class="laser-wrap"><div class="laser-line"></div><div style="padding:24px;text-align:center;color:#0B3E73;font-weight:600">🔍 Scanning link...</div></div>';
+
+      var res=await analyzeUrl({message:msg.text});
+      updateStats(res);
+      document.getElementById('simResultArea').innerHTML=renderResult(res);
+
+      var m=msg.text.match(/(https?:\/\/[^\s]+)/);
+      var url=m?m[1]:(res.url||'');
+      var extra='';
+      if(url) extra+=renderUrlAnatomy(url);
+      if(res.reasons){
+        extra+=renderThreatBars(res.reasons);
+        extra+=renderPrecautions(res.level);
+        extra+=renderRuleTransparency(res.reasons);
+      }
+      document.getElementById('simExtraAnalysis').innerHTML=extra;
+    });
   })();
   </script>
 </body>
