@@ -1,51 +1,86 @@
+"""
+VEYLIX — URL Analysis API Endpoint
+====================================
+Vercel Serverless Function (Python)
+
+Endpoint:  POST /api/analyze
+Payload:   { "message": "https://example.com" }
+Response:  { "url", "score", "level", "reasons" }
+
+This is the server-side API that the frontend calls.
+It uses the risk_engine module for analysis.
+"""
+
 import json
-import os
-import sys
 from http.server import BaseHTTPRequestHandler
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-
-from risk_engine import evaluate
-from url_analyzer import extract_url
+# Import the risk engine from the same directory
+from api.risk_engine import analyze
 
 
 class handler(BaseHTTPRequestHandler):
-    def _send(self, code, data=None):
-        body = json.dumps(data).encode("utf-8") if data is not None else b""
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.send_header("Content-Length", str(len(body)))
-        self.end_headers()
-        if body:
-            self.wfile.write(body)
-
-    def do_OPTIONS(self):
-        self._send(204)
-
-    def do_GET(self):
-        self._send(200, {"status": "ok", "service": "Veylix analyze API"})
+    """Vercel serverless function handler."""
 
     def do_POST(self):
+        """Handle POST requests — analyze a URL."""
         try:
-            length = int(self.headers.get("Content-Length", 0))
-            body = json.loads(self.rfile.read(length) or b"{}")
-        except Exception:
-            return self._send(400, {"error": "Invalid JSON"})
+            # Read request body
+            content_length = int(self.headers.get('Content-Length', 0))
+            body = self.rfile.read(content_length)
+            data = json.loads(body) if body else {}
 
-        url = body.get("url")
-        message = body.get("message")
-        if message:
-            url = extract_url(message)
-            if not url:
-                return self._send(200, {"error": "no_url", "message": "No URL found in the message."})
-        if not url:
-            return self._send(400, {"error": "Provide 'url' or 'message' in request body."})
+            message = data.get('message', '').strip()
 
-        try:
-            result = evaluate(url)
+            if not message:
+                self._send_json(400, {
+                    'error': 'No URL provided',
+                    'message': 'Please provide a URL to analyze.'
+                })
+                return
+
+            # Run the analysis
+            result = analyze(message)
+
+            self._send_json(200, result)
+
+        except json.JSONDecodeError:
+            self._send_json(400, {
+                'error': 'Invalid JSON',
+                'message': 'Request body must be valid JSON.'
+            })
         except Exception as e:
-            return self._send(500, {"error": "server", "message": str(e)})
-        self._send(200, result)
+            self._send_json(500, {
+                'error': 'Server error',
+                'message': str(e)
+            })
+
+    def do_GET(self):
+        """Handle GET requests — health check."""
+        self._send_json(200, {
+            'status': 'ok',
+            'service': 'Veylix URL Threat Detection API',
+            'version': '1.0.0',
+            'endpoints': {
+                'POST /api/analyze': 'Analyze a URL for threats'
+            }
+        })
+
+    def do_OPTIONS(self):
+        """Handle CORS preflight."""
+        self.send_response(200)
+        self._set_cors_headers()
+        self.end_headers()
+
+    def _send_json(self, status: int, data: dict):
+        """Send a JSON response."""
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json')
+        self._set_cors_headers()
+        self.end_headers()
+        self.wfile.write(json.dumps(data).encode())
+
+    def _set_cors_headers(self):
+        """Set CORS headers for cross-origin requests."""
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
