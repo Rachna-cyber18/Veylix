@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veylix — URL Scanner</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+body{
+  width:380px;
+  min-height:420px;
+  font-family:'Inter',sans-serif;
+  background:linear-gradient(135deg,#E8F4FD 0%,#F0F7FF 30%,#FFF5F0 70%,#F5F0FF 100%);
+  color:#1a2a3a;
+  overflow-x:hidden;
+}
+
+/* Header */
+.vx-header{
+  background:linear-gradient(135deg,#0B3E73,#1565C0,#1E88E5);
+  padding:16px 20px;
+  display:flex;align-items:center;gap:12px;
+}
+.vx-logo{
+  width:36px;height:36px;
+}
+.vx-header h1{
+  font-family:'Rajdhani',sans-serif;
+  font-size:1.3rem;font-weight:700;color:#fff;
+  letter-spacing:.5px;
+}
+.vx-header p{
+  font-size:.65rem;color:rgba(255,255,255,.75);margin-top:2px;
+}
+
+/* Scan area */
+.scan-area{padding:16px 18px}
+.scan-label{
+  font-size:.72rem;font-weight:600;color:#5A7A9B;
+  text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;
+}
+.scan-box{
+  display:flex;gap:8px;
+}
+.scan-input{
+  flex:1;
+  padding:10px 14px;
+  border:2px solid rgba(21,101,192,.15);
+  border-radius:10px;
+  font-size:.82rem;font-family:'Inter',sans-serif;
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(6px);
+  outline:none;
+  transition:border-color .2s;
+}
+.scan-input:focus{border-color:#1565C0}
+.scan-input::placeholder{color:#9BB5CC}
+.scan-btn{
+  padding:10px 18px;
+  background:linear-gradient(135deg,#1565C0,#1E88E5);
+  color:#fff;border:none;border-radius:10px;
+  font-size:.78rem;font-weight:600;cursor:pointer;
+  font-family:'Inter',sans-serif;
+  transition:transform .15s,box-shadow .2s;
+  white-space:nowrap;
+}
+.scan-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(21,101,192,.3)}
+.scan-btn:active{transform:translateY(0)}
+.scan-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+/* Scanning animation */
+.scanning{
+  text-align:center;padding:28px 18px;display:none;
+}
+.scanning.active{display:block}
+.scan-ring{
+  width:56px;height:56px;border:3px solid rgba(21,101,192,.15);
+  border-top-color:#1565C0;border-radius:50%;
+  animation:spin .8s linear infinite;
+  margin:0 auto 14px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scanning p{font-size:.82rem;color:#5A7A9B}
+
+/* Result card */
+.result-card{
+  margin:0 18px 16px;padding:16px 18px;
+  border-radius:14px;
+  background:rgba(255,255,255,.75);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(0,0,0,.06);
+  display:none;
+}
+.result-card.active{display:block}
+
+.verdict-row{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:14px;
+}
+.verdict-icon{
+  width:44px;height:44px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.verdict-icon.green{background:linear-gradient(135deg,#43A047,#66BB6A)}
+.verdict-icon.yellow{background:linear-gradient(135deg,#F9A825,#FDD835)}
+.verdict-icon.red{background:linear-gradient(135deg,#E53935,#EF5350)}
+
+.verdict-text h3{font-size:.95rem;font-weight:700;margin-bottom:2px}
+.verdict-text p{font-size:.72rem;color:#5A7A9B}
+
+/* Score bar */
+.score-bar-wrap{margin-bottom:14px}
+.score-bar-label{
+  display:flex;justify-content:space-between;
+  font-size:.7rem;font-weight:600;color:#5A7A9B;margin-bottom:5px;
+}
+.score-bar{
+  height:8px;background:rgba(0,0,0,.06);border-radius:8px;overflow:hidden;
+}
+.score-fill{
+  height:100%;border-radius:8px;
+  transition:width .6s ease;
+}
+.score-fill.green{background:linear-gradient(90deg,#43A047,#66BB6A)}
+.score-fill.yellow{background:linear-gradient(90deg,#F9A825,#FDD835)}
+.score-fill.red{background:linear-gradient(90deg,#E53935,#EF5350)}
+
+/* Reasons */
+.reasons-title{
+  font-size:.72rem;font-weight:600;color:#5A7A9B;
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;
+}
+.reason-item{
+  padding:8px 12px;margin-bottom:6px;
+  border-radius:8px;
+  background:rgba(0,0,0,.03);
+  border-left:3px solid #1565C0;
+}
+.reason-item.red-reason{border-left-color:#E53935}
+.reason-item.yellow-reason{border-left-color:#F9A825}
+.reason-item.green-reason{border-left-color:#43A047}
+.reason-rule{font-size:.75rem;font-weight:600;color:#1a2a3a;margin-bottom:2px}
+.reason-desc{font-size:.68rem;color:#5A7A9B;line-height:1.4}
+
+/* URL display */
+.url-display{
+  margin-top:12px;padding:8px 12px;
+  background:rgba(0,0,0,.04);border-radius:8px;
+  font-size:.68rem;color:#5A7A9B;word-break:break-all;
+}
+
+/* Footer */
+.vx-footer{
+  text-align:center;padding:10px;
+  font-size:.62rem;color:#8B9BB5;
+}
+.vx-footer a{color:#1565C0;text-decoration:none}
+
+/* Context menu result banner */
+.context-banner{
+  margin:0 18px 10px;padding:10px 14px;
+  border-radius:10px;font-size:.72rem;
+  background:rgba(21,101,192,.08);color:#1565C0;
+  display:none;
+}
+.context-banner.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="vx-header">
+  <svg class="vx-logo" viewBox="0 0 40 40">
+    <defs>
+      <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#64B5F6"/>
+        <stop offset="50%" stop-color="#E1BEE7"/>
+        <stop offset="100%" stop-color="#FFCC80"/>
+      </linearGradient>
+    </defs>
+    <path d="M20 4 L32 12 V28 L20 36 L8 28 V12 Z" fill="url(#lg)" stroke="rgba(255,255,255,.5)" stroke-width="2"/>
+    <path d="M14 18 L18 22 L26 14" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <div>
+    <h1>VEYLIX</h1>
+    <p>Intelligent URL Threat Detection</p>
+  </div>
+</div>
+
+<!-- Context menu banner -->
+<div class="context-banner" id="ctxBanner">
+  Scanning link from right-click menu...
+</div>
+
+<!-- Scan input -->
+<div class="scan-area" id="scanArea">
+  <div class="scan-label">Paste a URL to scan</div>
+  <div class="scan-box">
+    <input type="text" class="scan-input" id="urlInput" placeholder="https://example.com" spellcheck="false">
+    <button class="scan-btn" id="scanBtn">Scan</button>
+  </div>
+</div>
+
+<!-- Scanning animation -->
+<div class="scanning" id="scanningAnim">
+  <div class="scan-ring"></div>
+  <p>Analyzing URL for threats...</p>
+</div>
+
+<!-- Result card -->
+<div class="result-card" id="resultCard">
+  <div class="verdict-row">
+    <div class="verdict-icon" id="verdictIcon"></div>
+    <div class="verdict-text">
+      <h3 id="verdictTitle">Safe</h3>
+      <p id="verdictSub">No threats detected</p>
+    </div>
+  </div>
+  <div class="score-bar-wrap">
+    <div class="score-bar-label">
+      <span>Risk Score</span>
+      <span id="scoreVal">0/100</span>
+    </div>
+    <div class="score-bar">
+      <div class="score-fill" id="scoreFill" style="width:0%"></div>
+    </div>
+  </div>
+  <div id="reasonsWrap"></div>
+  <div class="url-display" id="urlDisplay"></div>
+</div>
+
+<!-- Footer -->
+<div class="vx-footer">
+  Veylix v1.0 &mdash; MDC Project | CSE Cybersecurity
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
