@@ -374,7 +374,7 @@
           </div>
           <div class="vx-verdict-info">
             <div class="vx-verdict-label">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" id="vxVerdictIcon"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              <span id="vxVerdictIcon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></span>
               <span id="vxVerdictText">HIGH RISK — DO NOT CLICK</span>
             </div>
             <div class="vx-verdict-desc" id="vxVerdictDesc">This link is <b>extremely dangerous</b>.</div>
@@ -890,11 +890,11 @@
       var em=email.value.trim().toLowerCase(), pa=pw.value;
       if(!em||!pa){showErr('Please enter your email and password.');return}
       if(mode==='in'){
-        if(em===DEMO_EMAIL && pa===DEMO_PASS){set(em);hide();form.reset()}
+        if(em===DEMO_EMAIL && pa===DEMO_PASS){set(em);hide();form.reset();if(typeof navigateTo==='function')navigateTo('solution')}
         else showErr('Wrong email or password.');
       }else{
         if(pa.length<6){showErr('Password must be at least 6 characters.');return}
-        set(em);hide();form.reset();
+        set(em);hide();form.reset();if(typeof navigateTo==='function')navigateTo('solution');
       }
     };
     // Logout button in the top bar
@@ -1023,7 +1023,7 @@
         // Update verdict card
         card.className='vx-verdict-card '+c.cls;
         document.getElementById('vxVerdictScore').textContent=score;
-        document.getElementById('vxVerdictIcon').outerHTML=c.icon;
+        document.getElementById('vxVerdictIcon').innerHTML=c.icon;
         document.getElementById('vxVerdictText').textContent=c.label;
         document.getElementById('vxVerdictDesc').innerHTML=c.desc;
 
@@ -1231,7 +1231,7 @@
         // fallback nav
         document.querySelectorAll('.page').forEach(function(p){p.style.display='none'});
         var el=document.getElementById('page-'+page);
-        if(el) el.style.display='';
+        if(el) el.style.display='block';
       }
       // Update sidebar active
       document.querySelectorAll('.sb-item').forEach(function(item){
@@ -1267,6 +1267,8 @@
         document.body.classList.remove('sb-collapsed');
       });
     }
+    // Show default page on load
+    navigateTo('solution');
   })();
   </script>
 </body>
