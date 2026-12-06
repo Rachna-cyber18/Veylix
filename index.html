@@ -787,6 +787,13 @@
         </div>
         <h2 id="vxTitle">Welcome Back</h2>
         <p class="hint" id="vxHint">Login to continue scanning URLs</p>
+        <div id="vxNameWrap" style="display:none">
+          <label class="l">Full Name</label>
+          <div class="field">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b2a5b" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            <input type="text" id="vxName" placeholder="Your full name">
+          </div>
+        </div>
         <label class="l">Email</label>
         <div class="field">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0b2a5b" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
@@ -811,22 +818,41 @@
 
   <script>
   (function(){
-    var DEMO_EMAIL="demo@veylix.com", DEMO_PASS="Veylix@2026";
+    var DEMO_EMAIL="demo@veylix.com", DEMO_PASS="Veylix@2026", DEMO_NAME="Maitreyi";
     var box=document.getElementById('vxLogin'), form=document.getElementById('vxLoginForm');
     var email=document.getElementById('vxEmail'), pw=document.getElementById('vxPw'), err=document.getElementById('vxErr');
+    var nameInput=document.getElementById('vxName'), nameWrap=document.getElementById('vxNameWrap');
     var mode='in';
+
+    /* --- User storage (localStorage) --- */
+    function getUsers(){try{return JSON.parse(localStorage.getItem('vx_users')||'{}');}catch(e){return {};}}
+    function saveUsers(u){try{localStorage.setItem('vx_users',JSON.stringify(u));}catch(e){}}
+
+    /* --- Session (who is logged in) --- */
     function get(){try{return sessionStorage.getItem('vx_user')}catch(e){return window.__vxu||null}}
     function set(v){try{v?sessionStorage.setItem('vx_user',v):sessionStorage.removeItem('vx_user')}catch(e){window.__vxu=v}}
+    function getName(){try{return sessionStorage.getItem('vx_name')||DEMO_NAME}catch(e){return DEMO_NAME}}
+    function setName(n){try{sessionStorage.setItem('vx_name',n)}catch(e){}}
+
+    /* --- Update sidebar with user name --- */
+    function updateSidebar(name){
+      var un=document.querySelector('.sb-username');
+      var av=document.querySelector('.sb-avatar');
+      if(un) un.textContent=name;
+      if(av) av.textContent=name.charAt(0).toUpperCase();
+    }
+
     function show(){box.classList.remove('hide');document.body.style.overflow='hidden'}
-    function hide(){box.classList.add('hide');document.body.style.overflow=''}
+    function hide(){box.classList.add('hide');document.body.style.overflow='';updateSidebar(getName())}
     function showErr(m){err.textContent=m;err.style.display='block'}
     function setMode(m){
       mode=m; err.style.display='none';
       document.getElementById('vxTabIn').classList.toggle('active',m==='in');
       document.getElementById('vxTabUp').classList.toggle('active',m==='up');
       document.getElementById('vxTitle').textContent=m==='in'?'Welcome Back':'Create Account';
-      document.getElementById('vxHint').textContent=m==='in'?'Login to continue scanning URLs':'Demo only: your details are not saved anywhere.';
+      document.getElementById('vxHint').textContent=m==='in'?'Login to continue scanning URLs':'Create your account to start scanning URLs.';
       document.getElementById('vxSubmit').textContent=m==='in'?'Login':'Sign Up';
+      nameWrap.style.display=m==='up'?'block':'none';
     }
     document.getElementById('vxTabIn').onclick=function(){setMode('in')};
     document.getElementById('vxTabUp').onclick=function(){setMode('up')};
@@ -842,19 +868,30 @@
       var em=email.value.trim().toLowerCase(), pa=pw.value;
       if(!em||!pa){showErr('Please enter your email and password.');return}
       if(mode==='in'){
-        if(em===DEMO_EMAIL && pa===DEMO_PASS){set(em);hide();form.reset();if(typeof navigateTo==='function')navigateTo('solution')}
-        else showErr('Wrong email or password.');
+        /* Check demo account */
+        if(em===DEMO_EMAIL && pa===DEMO_PASS){set(em);setName(DEMO_NAME);hide();form.reset();if(typeof navigateTo==='function')navigateTo('solution');return}
+        /* Check registered users */
+        var users=getUsers();
+        if(users[em] && users[em].pass===pa){set(em);setName(users[em].name);hide();form.reset();if(typeof navigateTo==='function')navigateTo('solution');return}
+        showErr('Wrong email or password.');
       }else{
+        var nm=nameInput.value.trim();
+        if(!nm){showErr('Please enter your name.');return}
         if(pa.length<6){showErr('Password must be at least 6 characters.');return}
-        set(em);hide();form.reset();if(typeof navigateTo==='function')navigateTo('solution');
+        var users=getUsers();
+        if(users[em]){showErr('This email is already registered. Please login instead.');return}
+        /* Save new user */
+        users[em]={name:nm,pass:pa};
+        saveUsers(users);
+        set(em);setName(nm);hide();form.reset();if(typeof navigateTo==='function')navigateTo('solution');
       }
     };
     // Logout button in the top bar
     var logoutBtn=document.getElementById('vxLogoutBtn');
     if(logoutBtn){
-      logoutBtn.onclick=function(){set(null);setMode('in');show()};
+      logoutBtn.onclick=function(){set(null);try{sessionStorage.removeItem('vx_name')}catch(e){}setMode('in');show()};
     }
-    if(get()) hide(); else show();
+    if(get()){hide();updateSidebar(getName())} else show();
   })();
   </script>
 
